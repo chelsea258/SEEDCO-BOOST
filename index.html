@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOOST SeedCo Nexus AI - Growing Africa's Future</title>
+  
+  <!-- CSS Library Imports -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            seedco: {
+              blue: '#005BBB',
+              'blue-dark': '#004694',
+              green: '#2E7D32',
+              'green-light': '#4CAF50',
+              accent: '#F2A900', /* Gold Accent */
+              darkBg: '#0F172A',
+              darkCard: '#1E293B',
+              darkBorder: '#334155'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            title: ['Outfit', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-seedco-darkBg dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Main Container -->
+  <div class="flex-grow flex h-screen overflow-hidden">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 glass-nav hidden md:flex flex-col justify-between p-4 flex-shrink-0 z-20">
+      <div>
+        <!-- Logo -->
+        <div class="flex items-center space-x-3 px-2 py-4 mb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-seedco-blue to-seedco-green flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-seedco-blue/20">
+            N
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg leading-tight tracking-wide font-title bg-clip-text text-transparent bg-gradient-to-r from-seedco-blue to-seedco-green-light">
+              Nexus AI
+            </h1>
+            <span class="text-xs text-slate-400 dark:text-slate-500 font-medium">Seed Co Ecosystem</span>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="space-y-1" id="sidebar-nav">
+          <!-- Dynamic Navigation links loaded in app.js -->
+        </nav>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="border-t border-slate-200 dark:border-slate-800 pt-4 text-center">
+        <p class="text-xs text-slate-400 dark:text-slate-500">© 2026 Seed Co Limited</p>
+        <p class="text-[10px] text-slate-400 dark:text-slate-600 mt-1">BOOST Innovation Challenge</p>
+      </div>
+    </aside>
+
+    <!-- App Body (Header + Main Work Area) -->
+    <div class="flex-grow flex flex-col min-w-0 overflow-hidden relative">
+      
+      <!-- Header -->
+      <header class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-seedco-darkBg/70 backdrop-blur-md flex items-center justify-between px-6 z-10">
+        <!-- Breadcrumb / View Name -->
+        <div class="flex items-center space-x-3">
+          <!-- Mobile Sidebar Toggle -->
+          <button id="mobile-menu-btn" class="md:hidden p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <span class="text-xs font-semibold text-seedco-blue dark:text-seedco-green-light uppercase tracking-wider font-title">Workspace</span>
+            <h2 class="text-xl font-bold tracking-tight font-title mt-[-2px]" id="current-view-title">Dashboard Overview</h2>
+          </div>
+        </div>
+
+        <!-- Control Bar -->
+        <div class="flex items-center space-x-4">
+          <!-- Offline / Online Mode Toggle -->
+          <button id="network-toggle" class="flex items-center space-x-2 px-3 py-1.5 rounded-full border border-green-200 dark:border-green-900/50 bg-green-50 dark:bg-green-950/20 text-green-700 dark:text-green-400 text-xs font-semibold transition-all shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse" id="network-dot"></span>
+            <span id="network-status-text">Online Mode</span>
+          </button>
+          
+          <!-- Queue Status (Offline sync simulator) -->
+          <div id="sync-badge" class="hidden items-center space-x-1.5 px-3 py-1.5 rounded-full border border-yellow-200 dark:border-yellow-900/30 bg-yellow-50 dark:bg-yellow-950/10 text-yellow-700 dark:text-yellow-400 text-xs font-semibold">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin"></i>
+            <span id="sync-count">3 local reports pending</span>
+          </div>
+
+          <!-- Role Selector -->
+          <div class="relative">
+            <select id="role-selector" class="appearance-none bg-slate-100 hover:bg-slate-200 dark:bg-seedco-darkCard dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-800 text-xs font-bold rounded-lg px-4 py-2 pr-8 text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer">
+              <option value="farmer">Role: Farmer</option>
+              <option value="officer">Role: Extension Officer</option>
+              <option value="agronomist">Role: Agronomist</option>
+              <option value="warehouse">Role: Warehouse Manager</option>
+              <option value="ceo" selected>Role: CEO (Executive)</option>
+              <option value="guest">Role: Guest</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 absolute right-2.5 top-2.5 pointer-events-none text-slate-400"></i>
+          </div>
+
+          <!-- Settings Button -->
+          <button id="settings-btn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Work Area -->
+      <main class="flex-grow overflow-y-auto p-6 space-y-6" id="main-content">
+        <!-- Panels are loaded dynamically here -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Slide-out Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden transition-opacity duration-300 opacity-0">
+    <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white dark:bg-seedco-darkCard border-l border-slate-200 dark:border-slate-800 shadow-2xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-6">
+          <h3 class="text-xl font-bold font-title flex items-center space-x-2">
+            <i data-lucide="sliders" class="w-5 h-5 text-seedco-blue"></i>
+            <span>System Settings</span>
+          </h3>
+          <button id="close-settings-btn" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i data-lucide="x" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Theme selector -->
+          <div>
+            <label class="block text-sm font-semibold mb-2">Display Theme</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button id="theme-light-btn" class="flex items-center justify-center space-x-2 py-2 px-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 font-medium text-sm">
+                <i data-lucide="sun" class="w-4 h-4"></i>
+                <span>Light</span>
+              </button>
+              <button id="theme-dark-btn" class="flex items-center justify-center space-x-2 py-2 px-4 rounded-lg border border-seedco-blue bg-seedco-blue/10 dark:bg-seedco-blue/20 font-semibold text-sm text-seedco-blue dark:text-slate-100">
+                <i data-lucide="moon" class="w-4 h-4"></i>
+                <span>Dark</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- API Settings -->
+          <div>
+            <label class="block text-sm font-semibold mb-2">Google Gemini API Configuration</label>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mb-2">Provide your Gemini API Key to enable real-time replies in the AI Farmer Assistant and Executive Co-Pilot modules.</p>
+            <input type="password" id="gemini-key-input" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-seedco-blue" placeholder="Paste your AIzaSy... API Key">
+            <button id="save-settings-btn" class="w-full mt-3 bg-seedco-blue hover:bg-seedco-blue-dark text-white font-semibold text-sm rounded-lg py-2 transition-colors">
+              Save Configuration
+            </button>
+          </div>
+
+          <!-- Mock Data settings -->
+          <div>
+            <label class="block text-sm font-semibold mb-2">Sync & Local Storage</label>
+            <div class="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+              <div>
+                <span class="text-xs font-semibold block">SQLite Synced Status</span>
+                <span class="text-[10px] text-slate-400 dark:text-slate-500">Offline-first local cache capacity</span>
+              </div>
+              <button id="clear-local-cache" class="text-xs font-bold text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300">
+                Reset Cache
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-xs text-slate-400 dark:text-slate-500 text-center">BOOST SeedCo Nexus AI Prototype v1.0.0</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

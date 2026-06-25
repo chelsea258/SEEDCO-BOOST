@@ -1,0 +1,165 @@
+openapi: 3.0.3
+info:
+  title: BOOST SeedCo Nexus AI API Specification
+  description: RESTful web APIs for seed verification, GIS analytics, crop disease diagnosis, and digital twin updates.
+  version: 1.0.0
+servers:
+  - url: https://api.nexus.seedco.co.zw/v1
+    description: Production Gateway
+paths:
+  /auth/login:
+    post:
+      summary: User Authentication
+      description: Validates phone number and credentials, returning a JWT token for role-based access control (RBAC).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - phoneNumber
+                - password
+              properties:
+                phoneNumber:
+                  type: string
+                  example: "+263771234567"
+                password:
+                  type: string
+                  example: "UserSecret123!"
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: JWT Bearer Token
+                  role:
+                    type: string
+                    example: "ceo"
+                  expiresIn:
+                    type: integer
+                    example: 86400
+        '401':
+          description: Invalid credentials
+
+  /seeds/verify:
+    post:
+      summary: Verify Seed Bag Code
+      description: Check if seed batch serial code is genuine or registered as counterfeit.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - serialCode
+              properties:
+                serialCode:
+                  type: string
+                  example: "SC-MAIZE-9871"
+                latitude:
+                  type: number
+                  example: -17.8252
+                longitude:
+                  type: number
+                  example: 31.0335
+      responses:
+        '200':
+          description: Verification successfully executed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  serialCode:
+                    type: string
+                  status:
+                    type: string
+                    enum: [Genuine, Fake]
+                  varietyName:
+                    type: string
+                    example: "SC 727"
+                  batchNumber:
+                    type: string
+                    example: "BAT-902A"
+        '400':
+          description: Bad request parameters
+
+  /outbreaks:
+    post:
+      summary: Report Disease Outbreak
+      description: Log crop disease hotspots. Triggers push notifications to nearby agronomists and farmers.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - diseaseName
+                - severity
+                - latitude
+                - longitude
+              properties:
+                diseaseName:
+                  type: string
+                  example: "Maize Streak Virus"
+                severity:
+                  type: string
+                  enum: [Low, Medium, High]
+                latitude:
+                  type: number
+                  example: -16.8200
+                longitude:
+                  type: number
+                  example: 31.0600
+      responses:
+        '201':
+          description: Outbreak logged successfully
+        '401':
+          description: Unauthorized access
+
+  /sync/upload:
+    post:
+      summary: Upload Cached Reports
+      description: Sync offline reports collected on SQLite cache databases when network returns.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reports:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                      detail:
+                        type: string
+                      timestamp:
+                        type: string
+      responses:
+        '200':
+          description: Sync database updated successfully
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
